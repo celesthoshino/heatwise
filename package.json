@@ -1,0 +1,21 @@
+{
+  "name": "heatwise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HeatWise: personal, hour-by-hour heat and air-quality safety guidance. Free, private, offline-capable PWA in plain HTML, CSS and JavaScript.",
+  "scripts": {
+    "start": "node tools/serve.mjs 8080",
+    "test": "node --test",
+    "e2e": "node tools/e2e.mjs",
+    "demo": "node tools/demo-video/record.mjs",
+    "screenshots": "node tools/demo-video/screenshots.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

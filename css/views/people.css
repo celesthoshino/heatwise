@@ -1,0 +1,517 @@
+/* =================================================================================================
+   HeatWise — People view (#/people): check-ins, people cards, visit checklist, the heat-plan card,
+   the add/edit and message dialogs, and the printable heat plan (@media print, at the bottom).
+   View rules are scoped under .view--people; dialogs under their own modal class; the printed plan
+   under #print-root .heat-plan.
+   ================================================================================================= */
+
+.view--people { container: people / inline-size; }
+
+/* Headings that get keyboard focus after an action land below the sticky header (and replay bar). */
+.view--people [tabindex="-1"] { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + var(--space-4)); }
+.app[data-mode="replay"] .view--people [tabindex="-1"] { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 200px); }
+
+/* ---------------------------------------------------------------------------------------------
+   Why it matters: the BC Coroners facts
+   --------------------------------------------------------------------------------------------- */
+.view--people .people-fact {
+  --fact-bg: #15292E;
+  --fact-fg: #F1F7F8;
+  --fact-muted: #BCD0D4;
+  --fact-link: #9EDCE4;
+  --fact-accent: #FFB86B;
+  position: relative;
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(18px, 3.6vw, 26px) clamp(18px, 3.6vw, 28px);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgb(255 184 107 / .16), transparent 60%),
+    radial-gradient(70% 120% at 0% 100%, rgb(79 179 191 / .18), transparent 60%),
+    var(--fact-bg);
+  color: var(--fact-fg);
+  box-shadow: var(--shadow-2);
+}
+:root[data-theme="dark"] .view--people .people-fact { --fact-bg: #122329; border: 1px solid var(--border); box-shadow: none; }
+.view--people .people-fact__stats { display: flex; gap: clamp(20px, 6vw, 40px); }
+.view--people .people-fact__stat { display: grid; gap: 4px; }
+.view--people .people-fact__num {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 1.7rem + 2.8vw, 3.4rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+}
+.view--people .people-fact__label {
+  padding-top: 6px;
+  border-top: 3px solid var(--fact-accent);
+  color: var(--fact-fg);
+  font-size: var(--fs-s);
+  font-weight: 650;
+}
+.view--people .people-fact__text { max-width: 60ch; color: var(--fact-muted); font-size: .9375rem; line-height: 1.55; }
+.view--people .people-fact__text a { color: var(--fact-link); font-weight: 600; white-space: nowrap; }
+.view--people .people-fact a:focus-visible { outline-color: #FFFFFF; }
+@container people (min-width: 680px) {
+  .view--people .people-fact { grid-template-columns: auto minmax(0, 1fr); }
+  .view--people .people-fact__text { padding-left: var(--space-6); border-left: 1px solid rgb(255 255 255 / .16); }
+}
+
+.view--people .people-notice, .view--people .people-replay-note { margin: 0; }
+
+/* ---------------------------------------------------------------------------------------------
+   Today's summary
+   --------------------------------------------------------------------------------------------- */
+.view--people .people-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.view--people .people-summary__body { flex: 1 1 16rem; min-width: 0; display: grid; gap: 2px; }
+.view--people .people-summary__title { font-size: 1.0625rem; }
+.view--people .people-summary__text { color: var(--text-2); }
+.view--people .people-summary__text strong { color: var(--text); }
+.view--people .people-summary--due {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
+  background: linear-gradient(160deg, var(--brand-soft), var(--surface) 75%);
+}
+.view--people .people-summary--due .icon-circle { background: var(--brand); color: var(--on-brand); }
+
+/* ---------------------------------------------------------------------------------------------
+   People cards
+   --------------------------------------------------------------------------------------------- */
+.view--people .people-section { display: grid; gap: var(--space-4); }
+.view--people .people-section .section-title { margin: 0; justify-content: flex-start; }
+.view--people .people-section .section-title:focus { outline: none; }
+.view--people .people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+
+.view--people .person-card {
+  container: person / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow: hidden;
+}
+/* A thin bar in the person's risk colour (the badge says the level in words) */
+.view--people .person-card[class*=" risk-"]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--risk);
+}
+.view--people .person-card--due {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand), var(--shadow-2);
+}
+
+.view--people .person-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.view--people .person-card__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.view--people .person-card__who { flex: 1 1 8rem; min-width: 0; display: grid; gap: 1px; }
+.view--people .person-card__name { font-size: 1.1875rem; line-height: 1.25; overflow-wrap: anywhere; }
+.view--people .person-card__relation { color: var(--text-2); font-size: var(--fs-s); }
+.view--people .person-card__badge { flex: none; margin-left: auto; }
+/* Narrow cards: the badge gets its own row, lined up under the name rather than far off to the right */
+@container person (max-width: 22rem) {
+  .view--people .person-card__badge { flex: 1 0 100%; margin-left: 0; padding-left: calc(48px + var(--space-3)); }
+}
+
+.view--people .person-card__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.view--people .person-card__chips:empty { display: none; }
+.view--people .person-card__today { color: var(--text-2); font-size: .9375rem; }
+.view--people .person-card__today strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Today's check-in times, each with its state in words */
+.view--people .check-times { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.view--people .check-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.view--people .check-time__time { color: inherit; }
+.view--people .check-time__state { font-size: var(--fs-xs); font-weight: 700; }
+.view--people .check-time__extra {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--risk-3-soft);
+  color: var(--risk-3-ink);
+  font-size: .6875rem;
+  font-weight: 750;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.view--people .check-time--done { border-color: transparent; background: var(--risk-0-soft); color: var(--risk-0-ink); }
+.view--people .check-time--due {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+/* A darker tint under the white text (a lighter one left it below AA); dark mode has dark text, so lighter there */
+.view--people .check-time--due .check-time__extra { background: rgb(0 0 0 / .22); color: inherit; }
+:root[data-theme="dark"] .view--people .check-time--due .check-time__extra { background: rgb(255 255 255 / .22); }
+.view--people .check-time--missed {
+  border-color: color-mix(in srgb, var(--risk-1) 55%, transparent);
+  background: var(--risk-1-soft);
+  color: var(--risk-1-ink);
+}
+.view--people .check-time--later .icon { color: var(--text-3); }
+
+.view--people .person-card__none {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+.view--people .person-card__none .icon { margin-top: 2px; color: var(--success); }
+.view--people .person-card__none strong { color: var(--text); }
+
+/* Day-by-day strip (shape icons + names; colour only reinforces) */
+.view--people .person-week {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 8px 6px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  list-style: none;
+}
+.view--people .person-week__day {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  color: var(--text-3);
+  font-size: .6875rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.view--people .person-week__day.is-today { color: var(--text); font-weight: 750; }
+.view--people .person-week__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--risk);
+  color: var(--risk-on);
+}
+.view--people .person-week__dot .icon { stroke-width: 2.6; }
+.view--people .person-week__day.is-today .person-week__dot { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--risk); }
+
+.view--people .person-card__last,
+.view--people .person-card__notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+.view--people .person-card__last .icon, .view--people .person-card__notes .icon { margin-top: 3px; flex: none; }
+.view--people .person-card__notes span { overflow-wrap: anywhere; }
+
+/* Narrow cards: "Mark checked in" on its own row, then Message + Call. Wide cards: one row. */
+.view--people .person-card__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.view--people .person-card__actions > [data-action="checkin"] { grid-column: 1 / -1; }
+.view--people .person-card__actions:not(:has(.btn--icon)) { grid-template-columns: minmax(0, 1fr); }
+@container person (min-width: 400px) {
+  .view--people .person-card__actions { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; }
+  .view--people .person-card__actions:not(:has(.btn--icon)) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .view--people .person-card__actions > [data-action="checkin"] { grid-column: auto; }
+}
+.view--people .person-card__more { display: flex; flex-wrap: wrap; gap: 2px var(--space-1); margin: calc(var(--space-2) * -1) -10px -6px; }
+.view--people .person-card__remove:hover { color: var(--danger); }
+
+/* ---------------------------------------------------------------------------------------------
+   Visit checklist and the heat-plan card
+   --------------------------------------------------------------------------------------------- */
+.view--people .people-extras { display: grid; gap: var(--space-4); align-items: start; }
+@container people (min-width: 820px) {
+  .view--people .people-extras { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+.view--people .people-visit__heading { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.view--people .people-visit .card__header { align-items: flex-start; }
+.view--people .people-visit__more { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--border); }
+.view--people .people-visit__more a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 650; }
+
+.view--people .people-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 60%),
+    var(--surface);
+}
+.view--people .people-print__art {
+  flex: none;
+  width: 104px;
+  height: auto;
+  margin: 4px auto 0;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 10px 16px rgb(16 24 40 / .14));
+}
+.view--people .people-print__body { flex: 1 1 14rem; display: grid; gap: var(--space-3); justify-items: start; }
+.view--people .people-print__text { color: var(--text-2); font-size: .9375rem; line-height: 1.55; }
+.view--people .people-print__art .paper { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
+.view--people .people-print__art .paper-head { fill: var(--brand); }
+.view--people .people-print__art .paper-alert { fill: var(--risk-3-soft); stroke: var(--risk-3); stroke-width: 1.4; }
+.view--people .people-print__art .paper-alert-text { fill: var(--risk-3); }
+.view--people .people-print__art .paper-line { fill: var(--surface-3); }
+.view--people .people-print__art .paper-box { fill: none; stroke: var(--text-3); stroke-width: 1.5; }
+:root[data-theme="dark"] .view--people .people-print__art .paper { fill: var(--surface-2); }
+:root[data-theme="dark"] .view--people .people-print__art .paper-line { fill: var(--border-strong); }
+
+.view--people .people-empty .empty-state { padding-block: var(--space-5); }
+
+/* ---------------------------------------------------------------------------------------------
+   Add / edit person dialog (in #modal-root, outside the view)
+   --------------------------------------------------------------------------------------------- */
+.modal--person .person-form { display: grid; gap: var(--space-5); }
+.modal--person .person-form__row { display: grid; gap: var(--space-4); }
+@media (min-width: 600px) {
+  .modal--person .person-form__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.modal--person .fieldset > legend { font-size: var(--fs-s); font-weight: 650; }
+.modal--person .person-form__switches {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border-block: 1px solid var(--border);
+}
+/* The same row rhythm as Settings and Welcome: a hairline between the switches */
+.modal--person .person-form__switches > .switch { padding-block: 10px; }
+.modal--person .person-form__switches > .switch + .switch { border-top: 1px solid var(--border); }
+.modal--person .person-form__times { display: flex; flex-wrap: wrap; gap: 8px; }
+.modal--person .time-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.modal--person .time-chip::after { content: ''; position: absolute; inset: -2px; } /* 44 px touch target */
+.modal--person .time-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.modal--person .time-chip:hover { border-color: var(--text-3); color: var(--text); }
+.modal--person .time-chip:has(input:checked) { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+/* A tick on chosen times, so the choice never relies on colour alone */
+.modal--person .time-chip:has(input:checked)::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  margin-left: -2px;
+  background: currentColor;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+.modal--person .time-chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.modal--person .person-form__custom { display: grid; gap: 6px; margin-top: var(--space-3); }
+.modal--person .person-form__custom-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.modal--person .person-form__custom-row .input { flex: 0 1 180px; }
+.modal--person .fieldset > .help { margin-top: var(--space-2); }
+
+/* ---------------------------------------------------------------------------------------------
+   Message dialog
+   --------------------------------------------------------------------------------------------- */
+.modal--message .message-form { display: grid; gap: var(--space-4); }
+.modal--message .message-form__text { min-height: 168px; line-height: 1.5; }
+.modal--message .message-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.modal--message .message-form__actions > .btn { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------------------------------------
+   Printed heat plan (js/print-plan.js). On screen it never shows; when printing with
+   body.print-plan, base.css hides the app and the plan prints on its own.
+   --------------------------------------------------------------------------------------------- */
+@media screen {
+  body.print-plan #print-root { display: none !important; }
+}
+
+@media print {
+  @page { size: auto; margin: 10mm 12mm; }
+
+  body.print-plan #print-root { display: block !important; }
+
+  #print-root .heat-plan {
+    color: #111111;
+    font-family: var(--font-sans);
+    font-size: 9.3pt;
+    line-height: 1.34;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #print-root .heat-plan h1,
+  #print-root .heat-plan h2,
+  #print-root .heat-plan h3 { color: #111111; font-family: var(--font-display); letter-spacing: -.01em; }
+  #print-root .heat-plan .icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+
+  #print-root .heat-plan__header {
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+    padding-bottom: 2mm;
+    margin-bottom: 2.5mm;
+    border-bottom: 2.5px solid #0B6E79;
+  }
+  #print-root .heat-plan__brand { display: flex; align-items: center; gap: 2mm; flex: none; font-size: 12pt; font-weight: 750; }
+  #print-root .heat-plan__brand .brand-mark { width: 9.5mm; height: 9.5mm; border-radius: 24%; box-shadow: none; }
+  #print-root .heat-plan__brand b { color: #0B6E79; font-weight: 750; }
+  #print-root .heat-plan__heading { margin-left: auto; text-align: right; }
+  #print-root .heat-plan__title { font-size: 19pt; line-height: 1.05; font-weight: 800; }
+  #print-root .heat-plan__meta { margin-top: 1mm; color: #444444; font-size: 9pt; }
+
+  #print-root .heat-plan__emergency {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5mm 6mm;
+    margin-bottom: 3.5mm;
+    padding: 2mm 5mm;
+    border: 2px solid #B42318;
+    border-radius: 3mm;
+    background: #FFF1F0;
+    break-inside: avoid;
+  }
+  #print-root .heat-plan__call { display: grid; grid-row: span 2; align-self: start; }
+  #print-root .heat-plan__note { color: #555555; font-size: 8.6pt; }
+  /* Doctor / pharmacy / helper: three write-in lines inside the emergency band */
+  #print-root .heat-plan__numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; margin: .5mm 0 0; }
+  #print-root .heat-plan__numbers > div { display: grid; gap: .3mm; }
+  #print-root .heat-plan__numbers dt { color: #6B1D1D; font-size: 7.8pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  #print-root .heat-plan__numbers dd { margin: 0; }
+  #print-root .heat-plan__numbers .heat-plan__blank { border-bottom-color: #B98A8A; }
+  #print-root .heat-plan__call-label { display: flex; align-items: center; gap: 1.5mm; color: #9B1C1C; font-size: 9pt; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+  #print-root .heat-plan__number { color: #B42318; font-family: var(--font-display); font-size: 27pt; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  #print-root .heat-plan__emergency p { margin: 0; }
+
+  /* "My heat risk starts at …" + hot days ahead: a slim teal band */
+  #print-root .heat-plan__risk {
+    display: grid;
+    gap: .8mm;
+    margin-bottom: 3mm;
+    padding: 2mm 4mm;
+    border-left: 3px solid #0B6E79;
+    border-radius: 0 2mm 2mm 0;
+    background: #EEF7F8;
+    break-inside: avoid;
+  }
+  #print-root .heat-plan__risk p { margin: 0; }
+  #print-root .heat-plan__risk .icon { margin-right: 1.5mm; color: #0B6E79; }
+  #print-root .heat-plan__levels { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #print-root .heat-plan__hot { font-size: 9pt; }
+
+  #print-root .heat-plan__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 3mm; align-items: start; }
+  #print-root .heat-plan__box,
+  #print-root .heat-plan__section { break-inside: avoid; }
+  #print-root .heat-plan__box { padding: 2.5mm 3.5mm; border: 1.5px solid #888888; border-radius: 3mm; }
+  #print-root .heat-plan__box--danger { border: 2px solid #B42318; background: #FFF7F6; }
+  #print-root .heat-plan__box--warn { border: 2px solid #C27C0E; background: #FFFBF2; }
+  #print-root .heat-plan__box h2,
+  #print-root .heat-plan__section h2 { display: flex; align-items: center; gap: 2mm; margin: 0 0 1.5mm; font-size: 12pt; font-weight: 750; }
+  #print-root .heat-plan__box--danger h2 { color: #9B1C1C; }
+  #print-root .heat-plan__box h3 { margin: 1.6mm 0 .4mm; font-size: 9pt; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; color: #333333; }
+  #print-root .heat-plan__box ul,
+  #print-root .heat-plan__box ol { margin: 0; padding-left: 5mm; }
+  #print-root .heat-plan__box ul { columns: 2; column-gap: 7mm; } /* short sign lists: two columns keep it to one page */
+  #print-root .heat-plan__box li { margin: .2mm 0; break-inside: avoid; }
+  #print-root .heat-plan__box { line-height: 1.28; }
+  #print-root .heat-plan__tag {
+    margin-left: auto;
+    padding: .4mm 2mm;
+    border-radius: 2mm;
+    background: #B42318;
+    color: #FFFFFF;
+    font-size: 7.5pt;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  #print-root .heat-plan__section { margin-bottom: 3mm; }
+  #print-root .heat-plan__grid .heat-plan__section { margin-bottom: 0; }
+  #print-root .heat-plan__table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+  #print-root .heat-plan__table th {
+    padding: 1.2mm 2mm;
+    border-bottom: 1.5px solid #333333;
+    color: #333333;
+    font-size: 8pt;
+    font-weight: 750;
+    letter-spacing: .05em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  #print-root .heat-plan__table td { padding: 1.2mm 2mm; border-bottom: 1px solid #CCCCCC; vertical-align: top; }
+  #print-root .heat-plan__table td:first-child { width: 36%; }
+  #print-root .heat-plan__sub { display: block; color: #555555; font-size: 8.5pt; }
+  #print-root .heat-plan__nowrap { white-space: nowrap; }
+  #print-root .heat-plan__blank { display: inline-block; width: 100%; min-width: 30mm; height: 4.5mm; border-bottom: 1px solid #999999; }
+  #print-root .heat-plan__blank-row td { height: 7mm; }
+
+  #print-root .heat-plan__checklist { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 8mm; }
+  #print-root .heat-plan__checklist li { display: flex; align-items: flex-start; gap: 2.5mm; margin: 0 0 1.3mm; break-inside: avoid; }
+  #print-root .heat-plan__aside { margin-left: auto; color: #555555; font-family: var(--font-sans); font-size: 8.5pt; font-weight: 500; }
+  #print-root .heat-plan__tick { flex: none; width: 3.6mm; height: 3.6mm; margin-top: .4mm; border: 1.5px solid #333333; border-radius: .8mm; }
+
+
+  #print-root .heat-plan__footer {
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1px solid #BBBBBB;
+    color: #555555;
+    font-size: 7.8pt;
+    break-inside: avoid;
+  }
+  #print-root .heat-plan__footer p { margin: .5mm 0; }
+}

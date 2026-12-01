@@ -1,0 +1,398 @@
+/* =================================================================================================
+   HeatWise — Plan view (#/plan): planner form, best times, timeline and cool places.
+   Every rule is scoped under .view--plan (or the cool-place dialog's own class). Layout follows the
+   width of the view itself (container queries), so it adapts with and without the desktop sidebar.
+   ================================================================================================= */
+
+.view--plan { container: plan / inline-size; }
+
+/* Headings that get keyboard focus after an action land below the sticky header (and replay bar). */
+.view--plan [tabindex="-1"] { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + var(--space-4)); }
+.app[data-mode="replay"] .view--plan [tabindex="-1"] { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 200px); }
+
+/* ---------------------------------------------------------------------------------------------
+   Planner form
+   --------------------------------------------------------------------------------------------- */
+.view--plan .plan-form { display: grid; gap: var(--space-5); }
+.view--plan .plan-form__header { flex-wrap: wrap; margin-bottom: 0; }
+.view--plan .plan-form__for { margin-left: auto; max-width: 100%; }
+.view--plan .plan-form__for > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.view--plan .plan-fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.view--plan .plan-fieldset > legend { padding: 0; margin-bottom: var(--space-2); }
+
+/* Activity tiles: real radio buttons inside big, friendly labels */
+.view--plan .plan-activities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.view--plan .plan-activity {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.view--plan .plan-activity input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.view--plan .plan-activity__icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.view--plan .plan-activity__label {
+  align-self: end;
+  font-size: var(--fs-s);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: normal;
+  hyphens: auto; /* "Garden-ing" rather than "Gardeni ng" on the narrowest phones */
+}
+.view--plan .plan-activity__effort { align-self: start; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); }
+.view--plan .plan-activity:hover { border-color: var(--text-3); }
+.view--plan .plan-activity:active { transform: scale(.985); }
+.view--plan .plan-activity:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.view--plan .plan-activity:has(input:checked) .plan-activity__icon { background: var(--brand); color: var(--on-brand); }
+.view--plan .plan-activity:has(input:checked) .plan-activity__effort { color: var(--brand-strong); }
+/* A small tick on the chosen tile, so the choice never relies on colour alone */
+.view--plan .plan-activity:has(input:checked)::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--brand) no-repeat center / 10px 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .view--plan .plan-activity:has(input:checked)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F1316' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.view--plan .plan-activity:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.view--plan .plan-form__row { display: grid; gap: var(--space-5); }
+.view--plan .plan-form__segmented { display: flex; width: 100%; }
+.view--plan .plan-form__segmented > .segmented__option { flex: 1 1 0; padding: 0 10px; }
+
+.view--plan .plan-form__night {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.view--plan .plan-form__how {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+.view--plan .plan-form__how .icon { margin-top: 2px; color: var(--brand); }
+
+@container plan (max-width: 345px) {
+  .view--plan .plan-activity { column-gap: 8px; padding: 10px; }
+  .view--plan .plan-activity__icon { width: 34px; height: 34px; border-radius: 10px; }
+}
+@container plan (min-width: 520px) {
+  .view--plan .plan-activities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container plan (min-width: 720px) {
+  .view--plan .plan-form__row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--space-6); }
+}
+@container plan (min-width: 900px) {
+  .view--plan .plan-activities { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .view--plan .plan-activity {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    justify-items: start;
+    row-gap: 8px;
+    min-height: 118px;
+    padding: 14px;
+  }
+  .view--plan .plan-activity__icon { grid-row: auto; }
+  .view--plan .plan-activity__label { align-self: start; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Results
+   --------------------------------------------------------------------------------------------- */
+.view--plan .plan-results { display: grid; gap: var(--space-4); min-width: 0; }
+.view--plan .plan-results__grid { display: grid; gap: var(--space-4); align-items: start; }
+@container plan (min-width: 760px) {
+  .view--plan .plan-results__grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .view--plan .plan-results__grid--single { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Best time: the risk-tinted hero (wrapped in .risk-N by the markup) */
+.view--plan .plan-best { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.view--plan .plan-best__main,
+.view--plan .plan-best__details { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
+.view--plan .plan-best__details { container: plan-details / inline-size; }
+/* When the hero has the whole row to itself, details move to a second column */
+@container plan (min-width: 820px) {
+  .view--plan .plan-results__grid--single .plan-best {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "main details" "actions details";
+    column-gap: var(--space-6);
+  }
+  .view--plan .plan-results__grid--single .plan-best__main { grid-area: main; }
+  .view--plan .plan-results__grid--single .plan-best__top { justify-content: flex-start; }
+  .view--plan .plan-results__grid--single .plan-best__details { grid-area: details; align-self: center; }
+  .view--plan .plan-results__grid--single .plan-best__actions { grid-area: actions; align-self: end; }
+}
+.view--plan .plan-best__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.view--plan .plan-best__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--risk);
+  color: var(--risk-on);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--risk) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .2);
+}
+.view--plan .plan-best__title { display: grid; gap: 6px; font-size: inherit; letter-spacing: normal; }
+.view--plan .plan-best__title:focus { outline: none; }
+.view--plan .plan-best__eyebrow {
+  color: var(--risk-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.view--plan .plan-best__when {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.85rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.04;
+  font-variant-numeric: tabular-nums;
+}
+.view--plan .plan-best__day { color: var(--text-2); font-weight: 600; }
+.view--plan .plan-best__range { color: var(--text); white-space: nowrap; }
+.view--plan .plan-best__summary { color: var(--text-2); font-size: 1.0625rem; line-height: 1.5; max-width: 52ch; }
+.view--plan .plan-best__stretch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin-top: calc(var(--space-2) * -1);
+  padding: 4px 12px 4px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--risk) 22%, var(--border));
+  color: var(--risk-ink);
+  font-size: var(--fs-s);
+  font-weight: 650;
+}
+
+.view--plan .plan-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.view--plan .plan-stat {
+  display: flex; /* label on top, value at the bottom: values line up even when a label wraps */
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--risk) 18%, var(--border));
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+.view--plan .plan-stat dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.view--plan .plan-stat dt .icon { color: var(--brand); }
+.view--plan .plan-stat dd { display: grid; gap: 1px; margin: auto 0 0; padding-top: 4px; }
+.view--plan .plan-stat__value {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.view--plan .plan-stat__sub { color: var(--text-2); font-size: var(--fs-xs); line-height: 1.35; }
+@container plan-details (min-width: 500px) {
+  .view--plan .plan-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.view--plan .plan-tips { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.view--plan .plan-tips li { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--text-2); font-size: var(--fs-s); line-height: 1.5; }
+.view--plan .plan-tips .icon { margin-top: 2px; color: var(--brand); }
+
+.view--plan .plan-best__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Other good times */
+.view--plan .plan-others { display: grid; gap: var(--space-2); }
+.view--plan .plan-others .card__title { margin-bottom: var(--space-1); }
+.view--plan .plan-others__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.view--plan .plan-others__note .icon { margin-top: 2px; }
+
+.view--plan .plan-options { display: grid; margin: 0; padding: 0; list-style: none; }
+.view--plan .plan-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.view--plan .plan-option:first-child { border-top: 0; padding-top: var(--space-1); }
+.view--plan .plan-option__rank {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--risk-soft);
+  color: var(--risk-ink);
+  font-size: var(--fs-s);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.view--plan .plan-option__body { display: grid; gap: 5px; min-width: 0; }
+.view--plan .plan-option__time { font-size: 1.0625rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.view--plan .plan-option__time strong { font-weight: 700; }
+.view--plan .plan-option__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.view--plan .plan-option__meta { color: var(--text-2); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.view--plan .plan-option__stretch { color: var(--risk-ink); font-size: var(--fs-s); font-weight: 600; }
+.view--plan .plan-option__cal { color: var(--brand-strong); }
+
+/* No safe time: indoor alternatives */
+.view--plan .plan-nosafe {
+  display: grid;
+  gap: var(--space-4);
+  border-color: color-mix(in srgb, var(--risk) 38%, var(--border));
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--risk) 12%, transparent), transparent 55%),
+    linear-gradient(170deg, var(--risk-soft) 0%, var(--surface) 70%);
+}
+.view--plan .plan-nosafe__head, .view--plan .plan-none__head { display: flex; align-items: flex-start; gap: var(--space-4); }
+.view--plan .plan-nosafe__head h2, .view--plan .plan-none__head h2 { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.5rem); }
+.view--plan .plan-nosafe__head h2:focus, .view--plan .plan-none__head h2:focus { outline: none; }
+.view--plan .plan-nosafe__subtitle {
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.view--plan .plan-alts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 0;
+  padding: 0;
+}
+.view--plan .plan-alt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.view--plan .plan-alt__text { display: grid; gap: 2px; min-width: 0; color: var(--text-2); font-size: var(--fs-s); line-height: 1.45; }
+.view--plan .plan-alt__text strong { color: var(--text); font-size: .9375rem; }
+.view--plan .plan-nosafe__least { background: var(--surface); }
+.view--plan .plan-nosafe__least .plan-options { margin-top: var(--space-1); }
+
+.view--plan .plan-none { display: grid; gap: var(--space-4); }
+.view--plan .plan-widen { --cluster-gap: var(--space-2); }
+
+/* ---------------------------------------------------------------------------------------------
+   Timeline card
+   --------------------------------------------------------------------------------------------- */
+.view--plan .plan-chart__range {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.view--plan .plan-chart__timeline { min-width: 0; }
+.view--plan .plan-chart__note { margin-top: var(--space-3); color: var(--text-3); font-size: var(--fs-s); line-height: 1.5; }
+
+/* ---------------------------------------------------------------------------------------------
+   Cool places
+   --------------------------------------------------------------------------------------------- */
+.view--plan .plan-cool__header { align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--space-2); }
+.view--plan .plan-cool__heading { flex: 1 1 12rem; min-width: 0; display: grid; gap: 2px; }
+.view--plan .plan-cool__heading .card__title:focus { outline: none; }
+.view--plan .plan-cool__item { flex-wrap: wrap; align-items: flex-start; }
+.view--plan .plan-cool__item .list__body { flex: 1 1 13rem; }
+.view--plan .plan-cool__item .icon-circle { margin-top: 2px; }
+.view--plan .plan-cool__meta { display: flex; align-items: flex-start; gap: 6px; }
+.view--plan .plan-cool__meta .icon { margin-top: 3px; color: var(--text-3); }
+.view--plan .plan-cool__notes { color: var(--text-3); font-size: var(--fs-s); line-height: 1.5; }
+.view--plan .plan-cool__item .list__actions { align-self: center; margin-left: auto; }
+.view--plan .plan-cool__empty { display: grid; gap: var(--space-3); padding: var(--space-2) 0; color: var(--text-2); }
+.view--plan .plan-cool__empty .cluster { --cluster-gap: 8px; }
+.view--plan .plan-cool__find {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.view--plan .plan-cool__search { justify-self: start; white-space: normal; text-align: left; }
+.view--plan .plan-cool__search .icon:last-of-type { opacity: .7; }
+
+@container plan (max-width: 420px) {
+  .view--plan .plan-cool__item .list__actions { gap: 0; }
+  .view--plan .plan-cool__search { justify-self: stretch; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Add / edit cool place dialog (lives in #modal-root, outside the view)
+   --------------------------------------------------------------------------------------------- */
+.modal--cool-place .cool-form { display: grid; gap: var(--space-4); }
+.modal--cool-place .cool-form__suggest { --cluster-gap: 8px; margin-top: calc(var(--space-2) * -1); }

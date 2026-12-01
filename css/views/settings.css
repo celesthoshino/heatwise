@@ -1,0 +1,425 @@
+/* =================================================================================================
+   HeatWise — Settings view (.view--settings)
+   Also holds the profile controls shared with the Welcome flow (.pf-*), scoped to both views.
+   ================================================================================================= */
+
+/* ---------------------------------------------------------------------------------------------
+   Shared profile controls (js/content/profile.js) — Settings and Welcome
+   --------------------------------------------------------------------------------------------- */
+:is(.view--settings, .view--onboarding) .pf-field { gap: var(--space-2); }
+:is(.view--settings, .view--onboarding) .pf-field > legend { margin-bottom: var(--space-1); font-size: var(--fs-m); font-weight: 650; }
+:is(.view--settings, .view--onboarding) .pf-field__hint { margin: -2px 0 var(--space-1); }
+
+/* Age: chip-style radio buttons in a tidy grid (3 per row on phones, 6 on wider screens) */
+:is(.view--settings, .view--onboarding) .pf-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+}
+:is(.view--settings, .view--onboarding) .pf-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+:is(.view--settings, .view--onboarding) .pf-choice:hover { border-color: var(--text-3); color: var(--text); }
+:is(.view--settings, .view--onboarding) .pf-choice:active { transform: scale(.97); }
+:is(.view--settings, .view--onboarding) .pf-choice input,
+:is(.view--settings, .view--onboarding) .pf-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:is(.view--settings, .view--onboarding) .pf-choice:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 1px 2px rgb(7 85 96 / .25);
+}
+:is(.view--settings, .view--onboarding) .pf-choice:has(input:focus-visible),
+:is(.view--settings, .view--onboarding) .pf-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Home cooling: three option cards (a row of three tiles from 520 px, full-width rows on phones) */
+:is(.view--settings, .view--onboarding) .pf-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+:is(.view--settings, .view--onboarding) .pf-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 8px 14px 8px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+:is(.view--settings, .view--onboarding) .pf-option:hover { border-color: var(--text-3); }
+:is(.view--settings, .view--onboarding) .pf-option__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+:is(.view--settings, .view--onboarding) .pf-option__label { flex: 1; min-width: 0; }
+:is(.view--settings, .view--onboarding) .pf-option__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--input-border);
+  border-radius: 50%;
+  color: transparent;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+:is(.view--settings, .view--onboarding) .pf-option__check .icon { stroke-width: 3; }
+@media (min-width: 520px) {
+  :is(.view--settings, .view--onboarding) .pf-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(.view--settings, .view--onboarding) .pf-option {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 104px;
+    padding: 16px 10px 14px;
+    text-align: center;
+  }
+  :is(.view--settings, .view--onboarding) .pf-option__label { flex: none; }
+  :is(.view--settings, .view--onboarding) .pf-option__check { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; }
+}
+:is(.view--settings, .view--onboarding) .pf-option:has(input:checked) {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand-soft) 70%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+:is(.view--settings, .view--onboarding) .pf-option:has(input:checked) .pf-option__icon { background: var(--brand); color: var(--on-brand); }
+:is(.view--settings, .view--onboarding) .pf-option:has(input:checked) .pf-option__check { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+
+/* Switch rows separated by hairlines */
+:is(.view--settings, .view--onboarding) .pf-switch { padding-block: 10px; }
+:is(.view--settings, .view--onboarding) .pf-switch + .pf-switch { border-top: 1px solid var(--border); }
+:is(.view--settings, .view--onboarding) .pf-switch .switch__hint { line-height: 1.45; }
+
+/* Health conditions */
+:is(.view--settings, .view--onboarding) .pf-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+@media (min-width: 600px) {
+  :is(.view--settings, .view--onboarding) .pf-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+:is(.view--settings, .view--onboarding) .pf-check { padding: 8px 0; min-height: 44px; }
+:is(.view--settings, .view--onboarding) .pf-check input { accent-color: var(--brand); }
+
+/* "Standard vs Yours" table */
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds .table { font-size: var(--fs-m); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds .table th,
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds .table td { padding: 10px 14px; vertical-align: middle; }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds thead th { font-size: var(--fs-xs); }
+/* Table headings: --text-3 on --surface-2 is only 4.0:1 in the light theme, so use --text-2 (AA). */
+:is(.view--settings, .view--onboarding, .view--learn) .table thead th { color: var(--text-2); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds__std { color: var(--text-2); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds__own strong {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds__diff {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.3;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds__diff--same { color: var(--text-3); font-weight: 500; }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds--compact .table th,
+:is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds--compact .table td { padding: 8px 12px; }
+@media (max-width: 479.98px) {
+  :is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds .table th,
+  :is(.view--settings, .view--onboarding, .view--learn) .pf-thresholds .table td { padding: 9px 9px; }
+}
+
+/* What lowers your levels */
+:is(.view--settings, .view--onboarding, .view--learn) .pf-summary { display: grid; gap: var(--space-3); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-summary__lead { color: var(--text); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-factors {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-factors__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px 12px;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-factors__points {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--risk-2-soft);
+  color: var(--risk-2-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-air {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+:is(.view--settings, .view--onboarding, .view--learn) .pf-air .icon { margin-top: 1px; color: var(--brand); }
+:is(.view--settings, .view--onboarding, .view--learn) .pf-air strong { color: var(--text); }
+
+/* ---------------------------------------------------------------------------------------------
+   Layout: one column; from 1100 px the levels card sits beside the profile and stays in view
+   --------------------------------------------------------------------------------------------- */
+.view--settings .set-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .view--settings .set-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 372px); }
+  .view--settings .set-card--profile { grid-column: 1; grid-row: 1; }
+  .view--settings .set-aside { grid-column: 2; grid-row: 1 / span 6; align-self: start; }
+  .view--settings .set-grid > section:not(.set-card--profile) { grid-column: 1; }
+  /* Tighter factor rows in the side card (Welcome and Learn keep the roomier ones) */
+  .view--settings .set-aside .pf-factors { gap: 4px; }
+  .view--settings .set-aside .pf-factors__item { padding: 5px 10px; font-size: var(--fs-s); }
+}
+@media (min-width: 1100px) and (min-height: 760px) {
+  .view--settings .set-aside { position: sticky; top: calc(var(--header-h) + var(--safe-top) + var(--space-4)); }
+  /* Never taller than the window: while it sticks, its end could not be scrolled into view. */
+  .view--settings .set-aside > .set-levels {
+    max-height: calc(100vh - var(--header-h) - var(--safe-top) - 2 * var(--space-4));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  /* In a replay the replay bar is pinned under the header too: let the card scroll normally. */
+  .app[data-mode="replay"] .view--settings .set-aside { position: static; }
+  .app[data-mode="replay"] .view--settings .set-aside > .set-levels { max-height: none; overflow: visible; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Cards
+   --------------------------------------------------------------------------------------------- */
+.view--settings .set-card { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + var(--space-3)); }
+.view--settings .set-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.view--settings .set-card__header .icon-circle { margin-top: 1px; }
+.view--settings .set-card__title { font-size: var(--fs-l); }
+.view--settings .set-card__intro { margin-top: 2px; color: var(--text-2); font-size: var(--fs-s); line-height: 1.5; }
+
+.view--settings .set-form { display: grid; gap: var(--space-5); }
+.view--settings .set-group { display: grid; gap: var(--space-4); }
+.view--settings .set-group + .set-group { padding-top: var(--space-5); border-top: 1px solid var(--border); }
+.view--settings .set-group__title {
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.view--settings .set-group > .pf-switch { margin-block: -6px; }
+
+/* Levels card */
+.view--settings .set-levels { display: grid; gap: var(--space-4); }
+.view--settings .set-levels .set-card__header { margin-bottom: 0; }
+.view--settings .set-levels {
+  border-color: color-mix(in srgb, var(--brand) 22%, var(--border));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-soft) 55%, var(--surface)) 0, var(--surface) 160px);
+}
+.view--settings .set-levels__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+/* Places */
+.view--settings .set-places { display: grid; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.view--settings .set-place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.view--settings .set-place.is-active {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+  background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
+}
+.view--settings .set-place__flag {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--brand);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.view--settings .set-place.is-active .set-place__flag { background: var(--surface); }
+.view--settings .set-place__text { flex: 1; min-width: 0; display: grid; }
+.view--settings .set-place__name { font-weight: 650; overflow-wrap: anywhere; }
+.view--settings .set-place__meta { color: var(--text-2); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.view--settings .set-place__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--brand-strong);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.view--settings .set-place__remove { flex: none; color: var(--text-3); }
+.view--settings .set-place__remove:hover { color: var(--danger); }
+.view--settings .set-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-m);
+  color: var(--text-2);
+}
+.view--settings .set-empty .icon { color: var(--brand); }
+.view--settings .set-card--places > .note { margin-bottom: var(--space-4); }
+.view--settings .set-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Display */
+.view--settings .set-segment { gap: var(--space-2); }
+.view--settings .set-segment > legend { margin-bottom: var(--space-1); font-size: var(--fs-m); font-weight: 650; }
+.view--settings .set-segment .segmented { max-width: 460px; }
+.view--settings .set-segment .segmented__option { min-height: 42px; }
+
+/* Safety */
+.view--settings .set-detected {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.view--settings .set-detected .icon { margin-top: 2px; color: var(--brand); }
+.view--settings .set-detected strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.view--settings .set-emergency { max-width: 260px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.view--settings .set-call { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.view--settings .set-call__label { color: var(--text-2); font-size: var(--fs-s); font-weight: 600; }
+.view--settings .set-call__button {
+  --btn-bg: var(--risk-3-soft);
+  --btn-fg: var(--risk-3-ink);
+  --btn-border: color-mix(in srgb, var(--risk-3) 30%, transparent);
+  --btn-hover: color-mix(in srgb, var(--risk-3-soft) 80%, var(--risk-3));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Privacy & data */
+.view--settings .set-privacy { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.view--settings .set-privacy li { display: flex; align-items: flex-start; gap: var(--space-3); line-height: 1.5; }
+.view--settings .set-privacy .icon { margin-top: 2px; color: var(--brand); }
+.view--settings .set-stored {
+  margin-top: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+}
+.view--settings .set-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--risk-3-soft) 45%, var(--surface));
+}
+.view--settings .set-danger > div { flex: 1 1 16rem; display: grid; gap: 2px; }
+.view--settings .set-danger__title { font-family: var(--font-sans); font-size: var(--fs-m); font-weight: 650; }
+.view--settings .set-danger .help { color: var(--text-2); }
+
+/* About */
+.view--settings .set-about { display: grid; gap: var(--space-3); }
+.view--settings .set-about__brand { display: flex; align-items: center; gap: var(--space-3); }
+.view--settings .set-about__brand .brand-mark { border-radius: 26%; }
+.view--settings .set-about__name { font-family: var(--font-display); font-size: var(--fs-l); font-weight: 750; letter-spacing: -.02em; }
+.view--settings .set-about__version {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.view--settings .set-about__tagline { color: var(--text-2); }
+.view--settings .set-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.view--settings .set-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; }
+.view--settings .set-card--about { color: var(--text-2); }

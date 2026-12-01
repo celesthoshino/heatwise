@@ -1,0 +1,296 @@
+/* =================================================================================================
+   HeatWise — Welcome flow (.view--onboarding)
+   Step 1: hero with illustration. Steps 2–3: a focused panel with progress dots.
+   Profile controls (.pf-*) are styled in settings.css, shared with Settings.
+   ================================================================================================= */
+
+.view--onboarding { gap: var(--space-4); padding-top: var(--space-2); }
+.view--onboarding .onb-done { align-self: center; width: 100%; max-width: 1080px; }
+.view--onboarding .onb-done .icon { color: var(--brand); }
+
+/* ---------------------------------------------------------------------------------------------
+   Step 1 — hero
+   --------------------------------------------------------------------------------------------- */
+.view--onboarding .onb-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(20px, 4.4vw, 52px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--border));
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--risk-1) 16%, transparent), transparent 62%),
+    radial-gradient(70% 70% at 0% 100%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.view--onboarding .onb-hero__art { order: -1; display: grid; place-items: center; margin: -8px -8px 0; }
+.view--onboarding .onb-hero__text { display: grid; align-content: center; gap: var(--space-4); min-width: 0; }
+
+@media (min-width: 860px) {
+  .view--onboarding .onb-hero {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    min-height: min(640px, calc(100vh - var(--header-h) - 96px));
+  }
+  .view--onboarding .onb-hero__art { order: 0; margin: 0 calc(clamp(20px, 4.4vw, 52px) * -.5) 0 0; }
+}
+
+.view--onboarding .onb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-strong);
+  font-size: var(--fs-xs);
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.view--onboarding .onb-eyebrow .brand-mark { border-radius: 26%; box-shadow: none; }
+.view--onboarding .onb-hero__title {
+  font-size: clamp(2.05rem, 1.2rem + 3vw, 3.15rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  text-wrap: pretty;
+}
+.view--onboarding .onb-accent {
+  white-space: nowrap; /* "for you" stays together, so the highlight never splits */
+  color: var(--brand-strong);
+  background: linear-gradient(transparent 68%, color-mix(in srgb, var(--risk-1) 45%, transparent) 68%, color-mix(in srgb, var(--risk-1) 45%, transparent) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Softer glows and highlight on dark backgrounds */
+:root[data-theme="dark"] .view--onboarding .onb-hero {
+  background:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--risk-1) 7%, transparent), transparent 62%),
+    radial-gradient(70% 70% at 0% 100%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 60%),
+    var(--surface);
+}
+:root[data-theme="dark"] .view--onboarding .onb-accent {
+  color: var(--brand-strong);
+  background: linear-gradient(transparent 70%, color-mix(in srgb, var(--risk-1) 28%, transparent) 70%, color-mix(in srgb, var(--risk-1) 28%, transparent) 92%, transparent 92%);
+}
+.view--onboarding .onb-hero__intro { max-width: 46ch; color: var(--text-2); font-size: clamp(1.0625rem, 1rem + .3vw, 1.1875rem); line-height: 1.55; }
+
+.view--onboarding .onb-values { display: grid; gap: var(--space-3); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.view--onboarding .onb-value { display: flex; align-items: flex-start; gap: var(--space-3); }
+.view--onboarding .onb-value__icon { width: 42px; height: 42px; border-radius: 13px; }
+.view--onboarding .onb-value__text { display: grid; gap: 1px; min-width: 0; padding-top: 1px; }
+.view--onboarding .onb-value__text strong { font-size: var(--fs-m); font-weight: 700; }
+.view--onboarding .onb-value__text span { color: var(--text-2); font-size: var(--fs-s); line-height: 1.5; }
+
+.view--onboarding .onb-actions { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+.view--onboarding .onb-actions .btn { width: 100%; white-space: normal; }
+.view--onboarding .onb-start .icon { transition: transform var(--dur-2) var(--ease-out); }
+.view--onboarding .onb-start:hover .icon { transform: translateX(3px); }
+.view--onboarding .onb-demo { --btn-hover: color-mix(in srgb, var(--brand-soft) 78%, var(--brand)); }
+.view--onboarding .onb-demo__icon { display: inline-flex; }
+.view--onboarding .onb-demo [data-label] { text-wrap: balance; }
+@media (max-width: 479.98px) {
+  .view--onboarding .onb-actions .btn--lg { padding-inline: 16px; font-size: 1rem; }
+}
+.view--onboarding .onb-demo[aria-busy="true"] { cursor: progress; }
+@media (min-width: 560px) {
+  .view--onboarding .onb-actions { display: flex; flex-wrap: wrap; }
+  .view--onboarding .onb-actions .btn { width: auto; }
+}
+.view--onboarding .onb-demo-hint { margin-top: calc(var(--space-2) * -1); color: var(--text-2); font-size: var(--fs-s); }
+.view--onboarding .onb-trust {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--fs-s);
+  line-height: 1.45;
+}
+.view--onboarding .onb-trust li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.view--onboarding .onb-trust .icon { margin-top: 1px; color: var(--brand); }
+
+/* ---------------------------------------------------------------------------------------------
+   The illustration (js/content/art.js) — every colour is a theme token
+   --------------------------------------------------------------------------------------------- */
+.view--onboarding .onb-art { display: block; width: 100%; max-width: 540px; height: auto; overflow: visible; }
+@media (max-width: 859.98px) { .view--onboarding .onb-art { max-width: 420px; } }
+/* Phones: a smaller picture, so "Get started" is on the first screen */
+@media (max-width: 559.98px) { .view--onboarding .onb-art { max-width: 270px; margin-inline: auto; } }
+.view--onboarding .onb-art text { font-family: var(--font-sans); }
+.view--onboarding .onb-art__sky-a { stop-color: var(--brand-soft); }
+.view--onboarding .onb-art__sky-b { stop-color: var(--risk-1-soft); }
+.view--onboarding .onb-art__ring { fill: none; stroke: color-mix(in srgb, var(--brand) 22%, transparent); stroke-width: 1.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.view--onboarding .onb-art__glow { fill: #FFC23D; opacity: .16; }
+.view--onboarding .onb-art__rays { stroke: #FFB020; stroke-width: 6; stroke-linecap: round; opacity: .55; }
+.view--onboarding .onb-art__sparkle { fill: #F5B400; opacity: .85; }
+.view--onboarding .onb-art__sparkle--cool { fill: var(--brand); opacity: .6; }
+.view--onboarding .onb-art__card-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.view--onboarding .onb-art__logo { fill: var(--brand); }
+.view--onboarding .onb-art__logo-shield { fill: #FFFFFF; }
+.view--onboarding .onb-art__title { fill: var(--text); font-size: 16px; font-weight: 750; letter-spacing: -.01em; }
+.view--onboarding .onb-art__line { fill: var(--text-3); opacity: .35; }
+.view--onboarding .onb-art__badge rect { fill: var(--risk-2); }
+.view--onboarding .onb-art__badge-dot { fill: rgb(255 255 255 / .38); }
+.view--onboarding .onb-art__badge-icon { stroke: #1D2328; }
+.view--onboarding .onb-art__badge-text { fill: #1D2328; font-size: 15px; font-weight: 800; }
+.view--onboarding .onb-art__axis-line { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; }
+.view--onboarding .onb-art__axis { fill: var(--text-3); font-size: 11.5px; font-weight: 650; }
+.view--onboarding .onb-art__window { fill: color-mix(in srgb, var(--brand) 9%, transparent); stroke: var(--brand); stroke-width: 2; }
+.view--onboarding .onb-art__window-tag rect { fill: var(--brand); }
+.view--onboarding .onb-art__window-tag text { fill: var(--on-brand); font-size: 11.5px; font-weight: 750; }
+.view--onboarding .onb-art__bar--0 { fill: var(--risk-0); }
+.view--onboarding .onb-art__bar--1 { fill: var(--risk-1); }
+.view--onboarding .onb-art__bar--2 { fill: var(--risk-2); }
+.view--onboarding .onb-art__bar--3 { fill: var(--risk-3); }
+.view--onboarding .onb-art__trend { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; opacity: .3; }
+.view--onboarding .onb-art__avoid-tag rect { fill: var(--risk-3); }
+.view--onboarding .onb-art__avoid-tag text { fill: #FFFFFF; font-size: 11.5px; font-weight: 750; }
+.view--onboarding .onb-art__chip-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.view--onboarding .onb-art__chip-dot { fill: var(--brand-soft); }
+.view--onboarding .onb-art__chip-icon { stroke: var(--brand-strong); }
+.view--onboarding .onb-art__chip-dot--warm { fill: var(--risk-2-soft); }
+.view--onboarding .onb-art__chip-icon--warm { stroke: var(--risk-2-ink); }
+.view--onboarding .onb-art__chip-text { fill: var(--text); font-size: 15px; font-weight: 700; letter-spacing: -.005em; }
+
+/* Gentle motion (switched off by prefers-reduced-motion in base.css) */
+.view--onboarding .onb-art__bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: onb-grow .7s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+.view--onboarding .onb-art__chip--a { animation: onb-float 6s ease-in-out infinite; }
+.view--onboarding .onb-art__chip--b { animation: onb-float 7s ease-in-out -3s infinite; }
+.view--onboarding .onb-art__rays { transform-box: fill-box; transform-origin: 50% 50%; animation: onb-spin 80s linear infinite; }
+@keyframes onb-grow { from { transform: scaleY(.08); opacity: .4; } }
+@keyframes onb-float { 50% { transform: translateY(-6px); } }
+@keyframes onb-spin { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------------------------------------------
+   Steps 2 and 3 — a focused panel
+   --------------------------------------------------------------------------------------------- */
+.view--onboarding .onb-panel {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 700px;
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.view--onboarding .onb-progress { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: -6px -8px -4px; }
+.view--onboarding .onb-progress__steps { display: flex; align-items: center; gap: var(--space-3); }
+.view--onboarding .onb-progress__text { color: var(--text-2); font-size: var(--fs-s); font-weight: 650; font-variant-numeric: tabular-nums; }
+.view--onboarding .onb-back { padding-left: 8px; }
+
+.view--onboarding .onb-step__header { display: grid; justify-items: start; gap: var(--space-2); }
+.view--onboarding .onb-step__icon { margin-bottom: var(--space-2); }
+.view--onboarding .onb-step__title { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.4rem); font-weight: 800; letter-spacing: -.03em; }
+.view--onboarding .onb-step__intro { color: var(--text-2); font-size: 1.0625rem; max-width: 56ch; }
+
+/* Step 2 */
+.view--onboarding .onb-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 12px 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--brand-soft) 65%, var(--surface));
+}
+.view--onboarding .onb-current__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface); color: var(--brand); }
+.view--onboarding .onb-current__text { flex: 1 1 12rem; display: grid; min-width: 0; }
+.view--onboarding .onb-current__label { color: var(--text-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.view--onboarding .onb-search .place-search__gps { min-height: 52px; font-size: 1rem; }
+
+.view--onboarding .onb-step__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.view--onboarding .onb-step__footer > .btn--ghost { margin-left: auto; }
+.view--onboarding .onb-step__footer--finish .btn--primary { flex: 1 1 auto; }
+@media (min-width: 560px) {
+  .view--onboarding .onb-step__footer--finish .btn--primary { flex: 0 1 auto; }
+}
+
+/* Step 3 */
+.view--onboarding .onb-place-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  justify-self: start;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-s);
+}
+.view--onboarding .onb-place-chip .icon { color: var(--brand); }
+.view--onboarding .onb-place-chip strong { color: var(--text); }
+.view--onboarding .onb-place-chip a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-weight: 650;
+  text-decoration: none;
+}
+.view--onboarding .onb-place-chip a:hover { text-decoration: underline; }
+
+.view--onboarding .onb-form { display: grid; gap: var(--space-6); }
+.view--onboarding .onb-switches { gap: 0; }
+.view--onboarding .onb-switches > legend { margin-bottom: var(--space-1); font-size: var(--fs-m); font-weight: 650; }
+
+.view--onboarding .onb-preview {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--border));
+  border-radius: var(--radius-m);
+  background:
+    radial-gradient(100% 140% at 100% 0%, color-mix(in srgb, var(--risk-1) 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
+}
+.view--onboarding .onb-preview__title { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-sans); font-size: var(--fs-m); font-weight: 750; }
+.view--onboarding .onb-preview__title .icon { color: var(--brand); }
+.view--onboarding .onb-preview__levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) { .view--onboarding .onb-preview__levels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.view--onboarding .onb-preview__level {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.view--onboarding .onb-preview__temp { color: var(--text-2); font-size: var(--fs-s); }
+.view--onboarding .onb-preview__temp strong { color: var(--text); font-family: var(--font-display); font-size: 1.1875rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.view--onboarding .onb-preview__text { color: var(--text); font-size: var(--fs-s); line-height: 1.5; }

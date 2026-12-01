@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HeatWise — personal heat &amp; air safety</title>
+  <meta name="description" content="HeatWise turns live weather and air-quality forecasts into personal, hour-by-hour heat-safety guidance: when it's dangerous for you, what to do, and who to check on. Free, private, no sign-up.">
+  <meta name="theme-color" content="#0B6E79">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://archive-api.open-meteo.com https://api.bigdatacloud.net; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HeatWise">
+  <meta name="application-name" content="HeatWise">
+
+  <!-- Social previews (og:image should be an absolute URL once the site is deployed) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HeatWise">
+  <meta property="og:title" content="HeatWise — personal heat &amp; air safety, hour by hour">
+  <meta property="og:description" content="Know when heat or smoke is dangerous for you, what to do and when, and who to check on. Free, private and works anywhere.">
+  <meta property="og:image" content="./assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HeatWise: personal heat and air safety, hour by hour">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Start fetching the core modules in parallel with app.js -->
+  <link rel="modulepreload" href="./js/state.js">
+  <link rel="modulepreload" href="./js/ui.js">
+  <link rel="modulepreload" href="./js/icons.js">
+  <link rel="modulepreload" href="./js/risk.js">
+  <link rel="modulepreload" href="./js/format.js">
+  <link rel="modulepreload" href="./js/api.js">
+
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/timeline.css">
+  <link rel="stylesheet" href="./css/views/today.css">
+  <link rel="stylesheet" href="./css/views/week.css">
+  <link rel="stylesheet" href="./css/views/plan.css">
+  <link rel="stylesheet" href="./css/views/people.css">
+  <link rel="stylesheet" href="./css/views/learn.css">
+  <link rel="stylesheet" href="./css/views/settings.css">
+  <link rel="stylesheet" href="./css/views/onboarding.css">
+  <link rel="stylesheet" href="./css/views/replay.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="app" class="app">
+    <header class="app-header" id="app-header"></header>
+    <nav class="app-nav" id="app-nav" aria-label="Main"></nav>
+    <div class="app-banners" id="app-banners"></div>
+    <main id="main" class="app-main" tabindex="-1">
+      <!-- Shown until the first view renders. If scripts fail, the "slow" message appears after a few seconds. -->
+      <div class="boot">
+        <img class="boot__mark" src="./assets/icons/icon.svg" width="64" height="64" alt="">
+        <p class="boot__text">Loading HeatWise…</p>
+        <p class="boot__slow">This is taking longer than usual. Check your connection, then <a href="./">reload the page</a>.</p>
+      </div>
+    </main>
+    <footer class="app-footer" id="app-footer"></footer>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
+  <div id="print-root" hidden></div>
+  <noscript>HeatWise needs JavaScript.</noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+/* =================================================================================================
+   HeatWise — 7-day view (js/views/week.js). Every selector is scoped under .view--week.
+   Each day is an accordion row: day · risk badge · night-low-to-feels-like bar · chips · chevron.
+   Rows reflow from a stacked phone layout to one line per day in a wide card (container queries).
+   ================================================================================================= */
+
+.view--week .week-header .page-header__eyebrow .icon { flex: none; }
+
+/* ---------------------------------------------------------------------------------------------
+   Card, legend and list
+   --------------------------------------------------------------------------------------------- */
+.view--week .week-card {
+  container: week / inline-size;
+  padding: 0;
+  overflow: hidden;
+}
+
+.view--week .week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.view--week .week-legend__day,
+.view--week .week-legend__risk,
+.view--week .week-legend__chips { display: none; }
+.view--week .week-legend__range { display: inline-flex; align-items: center; gap: 6px; }
+.view--week .week-legend__line {
+  width: 36px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--risk-3));
+}
+
+.view--week .week-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.view--week .week-list > .week-day { grid-column: -2 / -1; min-width: 0; }
+
+/* Heatwave bracket in a left gutter, spanning the heatwave days (decorative; rows say "Heatwave" too). */
+.view--week .week-list.has-heatwave { grid-template-columns: 30px minmax(0, 1fr); }
+.view--week .week-list.has-heatwave::before {
+  content: '';
+  grid-column: 1;
+  grid-row: var(--hw-start) / var(--hw-end);
+  justify-self: end;
+  width: 9px;
+  margin: 14px 2px 14px 0;
+  border: 3px solid var(--hw-color, var(--risk-3));
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+}
+.view--week .week-list.has-heatwave::after {
+  content: attr(data-heatwave) / '';
+  grid-column: 1;
+  grid-row: var(--hw-start) / var(--hw-end);
+  align-self: center;
+  justify-self: start;
+  margin-left: 4px;
+  color: var(--hw-ink, var(--risk-3-ink));
+  font-size: .625rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Day row
+   --------------------------------------------------------------------------------------------- */
+.view--week .week-day { border-top: 1px solid var(--border); }
+.view--week .week-list > .week-day:first-of-type { border-top: 0; }
+.view--week .week-day.is-today { background: color-mix(in srgb, var(--brand-soft) 45%, transparent); }
+.view--week .week-day.is-past { background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--text) 2.5%, transparent) 10px 20px); }
+.view--week .week-day.is-past .week-day__name { color: var(--text-2); }
+.view--week .week-day.is-past .week-range__fill { opacity: .45; }
+.view--week .week-day__past {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+.view--week .week-day__heading { margin: 0; font: inherit; letter-spacing: normal; }
+
+.view--week .week-day__toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "when risk chevron"
+    "range range range"
+    "chips chips chips";
+  align-items: center;
+  gap: 10px var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.view--week .week-day__toggle:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.view--week .week-day__toggle:focus-visible { outline-offset: -3px; border-radius: var(--radius-s); }
+.view--week .week-day__toggle:disabled { cursor: default; }
+
+.view--week .week-day__when { grid-area: when; display: grid; gap: 1px; min-width: 0; }
+.view--week .week-day__name { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.view--week .week-day.is-today .week-day__name { color: var(--brand-strong); }
+.view--week .week-day.is-today .week-day__date { color: var(--text-2); }
+.view--week .week-day__date { color: var(--text-3); font-size: var(--fs-s); font-weight: 550; font-variant-numeric: tabular-nums; }
+.view--week .week-day__risk { grid-area: risk; justify-self: end; min-width: 0; }
+.view--week .week-day__chevron {
+  grid-area: chevron;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--text-3);
+  transition: transform var(--dur-2) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.view--week .week-day__toggle:hover .week-day__chevron { background: var(--surface-2); color: var(--text); }
+.view--week .week-day.is-open .week-day__chevron { transform: rotate(180deg); }
+.view--week .week-day__toggle:disabled .week-day__chevron { visibility: hidden; }
+
+/* Night low → feels-like high */
+.view--week .week-range {
+  grid-area: range;
+  display: grid;
+  grid-template-columns: 2.8em minmax(0, 1fr) 2.8em;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.view--week .week-range__low { color: var(--text-2); font-weight: 600; text-align: right; }
+.view--week .week-range__high { font-weight: 750; }
+.view--week .week-range__track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .view--week .week-range__track { background: var(--surface-3); }
+.view--week .week-range__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  min-width: 8px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 85%, var(--risk)), var(--risk));
+}
+.view--week .week-range__now {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--surface);
+  transform: translate(-50%, -50%);
+  transition: left var(--dur-3) var(--ease-out);
+}
+.view--week .week-range--none { grid-template-columns: 1fr; }
+.view--week .week-range__none { color: var(--text-3); font-size: var(--fs-s); }
+
+/* Chips: worst AQI, highest UV, local-climate anomaly, heatwave */
+.view--week .week-day__chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.view--week .week-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--risk-soft);
+  color: var(--risk-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.view--week .week-chip__k { margin-right: 2px; font-weight: 550; }
+.view--week .week-chip--muted { background: var(--surface-2); color: var(--text-2); }
+.view--week .week-chip--brand { background: var(--brand-soft); color: var(--brand-strong); }
+.view--week .week-chip > .icon { flex: none; }
+.view--week .week-chip--wide > span { white-space: normal; }
+
+/* ---------------------------------------------------------------------------------------------
+   Expanded panel
+   --------------------------------------------------------------------------------------------- */
+.view--week .week-day__panel { padding: 0 var(--space-4) var(--space-4); }
+.view--week .week-day__panel-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "chart" "info" "why";
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  animation: week-open var(--dur-3) var(--ease-out);
+}
+@keyframes week-open { from { opacity: 0; transform: translateY(-4px); } }
+.view--week .week-day__chart { grid-area: chart; min-width: 0; min-height: 150px; }
+.view--week .week-day__info { grid-area: info; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; min-width: 0; }
+.view--week .week-why { grid-area: why; min-width: 0; }
+.view--week .week-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+.view--week .week-facts__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.view--week .week-facts dt {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.view--week .week-facts dd { margin: 0; font-size: var(--fs-s); font-weight: 600; }
+.view--week .week-why__title { margin-bottom: var(--space-2); font-size: var(--fs-s); font-weight: 700; }
+.view--week .week-why__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.view--week .week-why__item { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--text-2); font-size: var(--fs-s); line-height: 1.45; }
+.view--week .week-why__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.view--week .week-why__item.is-up .week-why__icon { background: var(--risk-soft); color: var(--risk-ink); }
+.view--week .week-why__item.is-down .week-why__icon { background: var(--risk-0-soft); color: var(--risk-0-ink); }
+.view--week .week-why__item > span:last-child { padding-top: 2px; }
+.view--week .week-day__plan {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--fs-s);
+  font-weight: 650;
+  text-decoration: none;
+}
+.view--week .week-day__plan:hover { text-decoration: underline; }
+
+.view--week .week-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 70ch;
+  color: var(--text-3);
+  font-size: var(--fs-s);
+}
+.view--week .week-foot .icon { margin-top: 2px; color: var(--brand); }
+
+/* ---------------------------------------------------------------------------------------------
+   Wider card: one line per day, aligned columns and a column legend
+   --------------------------------------------------------------------------------------------- */
+@container week (min-width: 620px) {
+  .view--week .week-day__toggle {
+    grid-template-columns: 8.5rem 8.25rem minmax(0, 1fr) 36px;
+    grid-template-areas:
+      "when risk range chevron"
+      "when risk chips chevron";
+    gap: 6px var(--space-4);
+    padding: var(--space-3) var(--space-5);
+  }
+  .view--week .week-day__risk { justify-self: start; }
+  .view--week .week-day__panel { padding: 0 var(--space-5) var(--space-4); }
+  .view--week .week-day__panel-inner {
+    grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "chart info" "why info";
+    column-gap: var(--space-5);
+  }
+}
+
+@container week (min-width: 900px) {
+  .view--week .week-legend {
+    display: grid;
+    grid-template-columns: 8.5rem 8.25rem minmax(0, 1fr) minmax(0, 1.15fr) 36px;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-5);
+  }
+  .view--week .week-legend__day,
+  .view--week .week-legend__risk,
+  .view--week .week-legend__chips { display: block; }
+  .view--week .week-day__toggle {
+    grid-template-columns: 8.5rem 8.25rem minmax(0, 1fr) minmax(0, 1.15fr) 36px;
+    grid-template-areas: "when risk range chips chevron";
+    min-height: 72px;
+  }
+}
+
+/* With the heatwave gutter, the column legend lines up with the rows. */
+@container week (min-width: 900px) {
+  .view--week .week-card:has(.week-list.has-heatwave) .week-legend { padding-left: calc(var(--space-5) + 30px); }
+}
+
+@media print {
+  .view--week .week-day__chevron { display: none; }
+  .view--week .week-day.is-past { background: none; }
+}
