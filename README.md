@@ -11,8 +11,8 @@ hour-by-hour safety guidance: **when** heat or smoke is dangerous for *you* (or 
 **what to do** about it, **when** it is safest to go out, and **who to check on**. It is a free,
 installable web app with no sign-up, no API keys and no tracking, and it keeps working offline.
 
-- **Live demo:** https://YOUR-USERNAME.github.io/heatwise/ (placeholder: it goes live after the
-  [GitHub Pages steps](#deploy-to-github-pages) below)
+- **Live demo:** https://celesthoshino.github.io/heatwise/
+- **Source code:** https://github.com/celesthoshino/heatwise
 - **Demo video:** https://youtu.be/YOUR-VIDEO-ID (placeholder)
 - **No setup needed:** on the welcome screen, tap **See a heatwave replay (no setup)** to watch
   Portland's record 2021 heat dome hour by hour.
@@ -316,9 +316,8 @@ Good to know:
 - GitHub Pages uses HTTPS, which turns on offline mode, installing and "Use my location".
 - When you publish an update, bump `VERSION` in `sw.js` (for example `heatwise-v1.0.1`) so returning
   visitors get a fresh, consistent set of files.
-- Optional, for nicer link previews: in `index.html`, make `og:image` an absolute URL, for example the
-  1200×630 social card `https://YOUR-USERNAME.github.io/heatwise/assets/og-image.png`, and add
-  `<meta property="og:url" content="https://YOUR-USERNAME.github.io/heatwise/">`.
+- Link previews use absolute addresses in `index.html` (`og:url` and the 1200×630 card in `og:image`).
+  If you host your own copy, change both to your own GitHub Pages address.
 
 ## Data sources and attribution
 

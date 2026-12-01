@@ -1,7 +1,7 @@
 # Devpost submission: HeatWise
 
 Ready-to-paste text for each field of the Devpost project form. Each block below has a copy button on
-GitHub. First replace every `YOUR-USERNAME` and `YOUR-VIDEO-ID` (see the
+GitHub. First replace `YOUR-VIDEO-ID` once the video is on YouTube (see the
 [submission checklist](#submission-checklist) at the end).
 
 ## Project name
@@ -91,8 +91,8 @@ javascript, html5, css3, es-modules, progressive-web-app, service-worker, svg, l
 ## "Try it out" links
 
 ```text
-https://YOUR-USERNAME.github.io/heatwise/
-https://github.com/YOUR-USERNAME/heatwise
+https://celesthoshino.github.io/heatwise/
+https://github.com/celesthoshino/heatwise
 ```
 
 ## Video demo link
@@ -131,8 +131,7 @@ Devpost accepts JPG, PNG or GIF images up to 5 MB, and a 3:2 ratio looks best. U
       named `heatwise`, push, then Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
 - [ ] **Test the live site** on a phone and a laptop: the welcome screen, "See a heatwave replay (no
       setup)", and a search for your own city.
-- [ ] **Replace placeholders:** `YOUR-USERNAME` in `README.md` and this file. Optionally make `og:image`
-      absolute and add `og:url` in `index.html`.
+- [ ] **Replace `YOUR-VIDEO-ID`** in `README.md` and this file with your YouTube link.
 - [ ] **Watch the demo video** that is already recorded: `demo-video/out/heatwise-demo.mp4` (about
       2:15). If you change the app, re-record it with `npm run demo` (needs ffmpeg and internet; see
       `README.md`). You can also add your own voice-over. Check the hackathon's length limit.
