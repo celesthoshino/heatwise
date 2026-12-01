@@ -6,7 +6,7 @@
 
 import { describe, test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,7 @@ import {
 import { locateMe, makePlaceId, placeLabel, searchPlaces } from '../js/geo.js';
 import { REPLAY_PRESETS, getReplayPreset, loadReplay, formatReplayFact } from '../js/replay.js';
 import { makeFormatter } from '../js/format.js';
+import * as science from '../js/science.js';
 
 const ROOT = new URL('../', import.meta.url);
 const readJson = (relative) => JSON.parse(readFileSync(new URL(relative, ROOT), 'utf8'));
@@ -26,9 +27,6 @@ const FORECAST = readJson('tests/fixtures/forecast.json');
 const AIR = readJson('tests/fixtures/air.json');
 const GEOCODE = readJson('tests/fixtures/geocode.json');
 const ARCHIVE = readJson('tests/fixtures/archive-daily.json');
-const HAS_CLIMATE = existsSync(new URL('js/climate.js', ROOT));
-// js/science.js (LOGIC) is optional here: it is only used to cross-check the replay peaks.
-const science = existsSync(new URL('js/science.js', ROOT)) ? await import('../js/science.js').catch(() => null) : null;
 
 const HOUR = 3600 * 1000;
 const BUNDLE_KEY = 'heatwise:bundle:v1:-23.70,133.88';
@@ -624,7 +622,7 @@ describe('climate normals', () => {
     assert.equal(await normalsFromInput({ startDate: 'x', baseline: [1, 2], tempMax: [], tempMin: [] }), null);
   });
 
-  test('loadNormals builds normals from 10 years of history and caches them', { skip: !HAS_CLIMATE && 'js/climate.js not present yet' }, async (t) => {
+  test('loadNormals builds normals from 10 years of history and caches them', async (t) => {
     const storage = createStorage();
     const restore = setGlobal('localStorage', { value: storage, writable: true });
     try {
@@ -887,7 +885,7 @@ describe('replay presets and files', () => {
     });
   }
 
-  test('peaks and feels-like stats agree with the app engine (science.js)', { skip: !science && 'js/science.js not available' }, () => {
+  test('peaks and feels-like stats agree with the app engine (science.js)', () => {
     for (const preset of REPLAY_PRESETS.filter((p) => p.hazard === 'heat')) {
       const { hours, replay } = readJson(`data/replays/${preset.file}`);
       const feels = hours.map((hour) => science.feelsLikeC(hour));
@@ -925,7 +923,7 @@ describe('loadReplay', () => {
     assert.equal(bundle.replay.id, 'uk-2022');
   });
 
-  test('expands normalsInput into ClimateNormals', { skip: !HAS_CLIMATE && 'js/climate.js not present yet' }, async (t) => {
+  test('expands normalsInput into ClimateNormals', async (t) => {
     const fetchMock = t.mock.method(globalThis, 'fetch', fileFetch);
     const bundle = await loadReplay('pnw-2021');
     assert.equal(bundle.kind, 'replay');
